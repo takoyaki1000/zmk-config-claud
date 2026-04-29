@@ -1,0 +1,48 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+if INPUT
+
+menuconfig INPUT_PMW3320
+    bool "PixArt PMW3320DB-TYDU optical navigation sensor"
+    default y
+    depends on DT_HAS_PIXART_PMW3320_ENABLED
+    depends on GPIO
+    help
+      Enable the PixArt PMW3320DB-TYDU optical mouse sensor input
+      driver. The sensor is accessed over a 3-wire SPI bus emulated
+      with GPIO bit-banging.
+
+if INPUT_PMW3320
+
+config INPUT_PMW3320_INIT_PRIORITY
+    int "PMW3320 init priority"
+    default 90
+    help
+      Device initialisation priority. Must be greater than the GPIO
+      controller's init priority so its pins are ready when the
+      driver runs.
+
+config INPUT_PMW3320_POLL_INTERVAL_MS
+    int "Polling interval (ms) when no MOTION pin is wired"
+    default 10
+    range 1 1000
+    help
+      When the optional motion-gpios property is omitted the driver
+      falls back to polling the MOTION register at this interval.
+
+config INPUT_PMW3320_THREAD_STACK_SIZE
+    int "Worker thread stack size"
+    default 1024
+
+config INPUT_PMW3320_THREAD_PRIORITY
+    int "Worker thread priority"
+    default 10
+
+module = INPUT_PMW3320
+module-str = PMW3320
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # INPUT_PMW3320
+
+endif # INPUT

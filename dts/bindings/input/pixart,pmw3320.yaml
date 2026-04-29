@@ -1,0 +1,71 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: |
+  PixArt PMW3320DB-TYDU optical navigation sensor.
+
+  The sensor uses a 3-wire SPI bus where SDIO is bidirectional. The
+  driver emulates the bus with GPIO bit-banging and reports relative
+  X/Y motion as Zephyr input events.
+
+compatible: "pixart,pmw3320"
+
+include: base.yaml
+
+properties:
+  sclk-gpios:
+    type: phandle-array
+    required: true
+    description: Serial clock pin (output, idle high).
+
+  sdio-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      Bidirectional serial data pin. The driver toggles direction
+      between output (host writes) and input (sensor drives). Use a
+      single GPIO connected to the sensor's SDIO pin.
+
+  ncs-gpios:
+    type: phandle-array
+    required: true
+    description: Chip-select pin (active low).
+
+  motion-gpios:
+    type: phandle-array
+    description: |
+      Optional MOTION interrupt pin (active low). When wired the
+      driver reads the sensor on the falling edge; otherwise it
+      polls every CONFIG_INPUT_PMW3320_POLL_INTERVAL_MS.
+
+  reset-gpios:
+    type: phandle-array
+    description: |
+      Optional pin tied to the regulator-enable / shutdown circuit.
+      Not required for the standard reference design.
+
+  cpi:
+    type: int
+    default: 1000
+    description: |
+      Counts per inch. The sensor accepts 250 cpi steps from 250 to
+      3500. The driver rounds the requested value down to the nearest
+      step. Range 250..3500.
+
+  swap-xy:
+    type: boolean
+    description: Swap the X and Y axes (AXIS_CONTROL bit 7).
+
+  invert-x:
+    type: boolean
+    description: Invert the X axis sign (AXIS_CONTROL bit 5).
+
+  invert-y:
+    type: boolean
+    description: Invert the Y axis sign (AXIS_CONTROL bit 6).
+
+  rest-enable:
+    type: boolean
+    description: |
+      Enable the sensor's automatic rest-mode downshift. Leave
+      disabled in corded gaming mode for the lowest latency.

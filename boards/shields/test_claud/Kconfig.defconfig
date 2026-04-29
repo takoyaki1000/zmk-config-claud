@@ -1,0 +1,6 @@
+if SHIELD_TEST_CLAUD
+
+config ZMK_KEYBOARD_NAME
+    default "test_claud"
+
+endif # SHIELD_TEST_CLAUD

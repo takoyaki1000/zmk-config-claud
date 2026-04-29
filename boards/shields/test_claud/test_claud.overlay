@@ -1,0 +1,77 @@
+// This file was generated from a template. Edit it to match your keyboard.
+// See https://zmk.dev/docs/development/hardware-integration/new-shield for more
+// instructions.
+
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+#include "test_claud-layouts.dtsi"
+
+/ {
+    chosen {
+        zmk,physical-layout = &default_layout;
+    };
+
+    /*
+     * PMW3320DB-TYDU optical trackball sensor.
+     * Wire SDIO directly between MCU pin and sensor pin 1.
+     * NCS / MOTION are active low; SCLK / SDIO are push-pull.
+     * Adjust the GPIO references for your wiring.
+     */
+    trackball: trackball {
+        compatible = "pixart,pmw3320";
+        status = "okay";
+
+        sclk-gpios   = <&xiao_d 8 GPIO_ACTIVE_HIGH>;
+        sdio-gpios   = <&xiao_d 9 GPIO_ACTIVE_HIGH>;
+        ncs-gpios    = <&xiao_d 7 GPIO_ACTIVE_LOW>;
+        motion-gpios = <&xiao_d 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+
+        cpi = <1000>;
+        /* swap-xy; */
+        /* invert-x; */
+        /* invert-y; */
+    };
+
+    trackball_listener: trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&trackball>;
+    };
+
+    kscan: kscan {
+        // If the hardware does not use a switch matrix, change this to the
+        // appropriate driver and update the properties below to match.
+        // See https://zmk.dev/docs/config/kscan for supported key scan drivers.
+        compatible = "zmk,kscan-gpio-matrix";
+        // Set this to "col2row" or "row2col" to match the hardware. If using
+        // "row2col", change the col-gpios to (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)
+        // and the row-gpios to GPIO_ACTIVE_HIGH.
+        diode-direction = "col2row";
+        wakeup-source;
+
+        // Replace these comments with the GPIO pins in the matrix.
+        // See https://zmk.dev/docs/development/hardware-integration/new-shield#shield-overlays
+        col-gpios
+            = <&xiao_d 0 GPIO_ACTIVE_HIGH>
+            , <&xiao_d 0 GPIO_ACTIVE_HIGH>
+            ;
+
+        row-gpios
+            = <&xiao_d 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&xiao_d 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            ;
+    };
+
+    default_transform: default_transform {
+        // See https://zmk.dev/docs/development/hardware-integration/new-shield#matrix-transform
+        // for how to configure this
+        compatible = "zmk,matrix-transform";
+        columns = <2>;
+        rows = <2>;
+
+        map = <
+            RC(0, 0) RC(0, 1)
+            RC(1, 0) RC(1, 1)
+        >;
+    };
+};
